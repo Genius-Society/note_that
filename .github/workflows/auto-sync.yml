@@ -31,17 +31,6 @@ jobs:
           token: ${{ secrets.MS_TOKEN }}
           repo: Genius-Society/note_that
 
-      # Step 2: 仅在 push 时同步仓库文件到 HuggingFace 同名 Space（README/LICENSE/requirements.txt/.git* 自动忽略）
-      - name: Sync Files to HuggingFace
-        if: github.event_name == 'push'
-        uses: worm-holes/sync-to-hf-action@main
-        with:
-          token: ${{ secrets.HF_TOKEN }}
-          repo_id: Genius-Society/note_that
-          repo_type: space
-          exclude: solutions
-          delete_unlisted: "false"
-
       # Step 3: 更新 ModelScope 创空间 SDK（gradio 版本 / 基础镜像）到最新，有更新时深度重启
       - name: Update ModelScope Studio SDK
         uses: worm-holes/upd-ms-studio-sdk-action@main
@@ -49,16 +38,7 @@ jobs:
           token: ${{ secrets.MS_TOKEN }}
           studio_id: Genius-Society/note_that
 
-      # Step 4: 更新 HuggingFace Space 的 SDK 到最新
-      - name: Update HuggingFace Space SDK
-        uses: worm-holes/upd-hf-space-sdk-action@main
-        with:
-          token: ${{ secrets.HF_TOKEN }}
-          repo: Genius-Society/note_that
-
       # Step 5: 仅定时/手动触发时，仓库超过 58 天无提交则推送空提交（含 [skip ci]）防停用
       - name: Keep repository active
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: worm-holes/keep-gh-ci-active-action@main
-        with:
-          days: "58"
